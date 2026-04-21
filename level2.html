@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>SDGs性別平權-情境題</title>
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+}
+
+/* 🌈 遊樂園天空 */
+body {
+    background: linear-gradient(to bottom,
+        #4fc3f7 0%,
+        #b3e5fc 40%,
+        #e1f5fe 100%
+    );
+}
+
+/* ☁️ 雲 */
+.cloud {
+    position: absolute;
+    width: 120px;
+    height: 60px;
+    background: white;
+    border-radius: 50px;
+    opacity: 0.8;
+    animation: moveCloud 25s linear infinite;
+}
+
+.cloud1 { top: 60px; left: -150px; }
+.cloud2 { top: 140px; left: -200px; }
+
+@keyframes moveCloud {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(120vw); }
+}
+
+/* UI */
+#title {
+    position: fixed;
+    top: 10px;
+    left: 20px;
+    font-size: 26px;
+    font-weight: bold;
+    z-index: 10;
+}
+
+#score {
+    position: fixed;
+    top: 10px;
+    right: 20px;
+    font-size: 20px;
+    z-index: 10;
+}
+
+/* 🌸 花朵 */
+.flower {
+    position: absolute;
+    font-size: 40px;
+    cursor: pointer;
+    z-index: 5;
+}
+
+/* 卡片 */
+.card {
+    position: absolute;
+    background: rgba(255,255,255,0.95);
+    padding: 10px;
+    border-radius: 10px;
+    cursor: grab;
+    z-index: 6;
+    max-width: 150px;
+    text-align: center;
+}
+
+/* 拖曳區 */
+.box {
+    position: fixed;
+    width: 180px;
+    height: 180px;
+    border: 3px dashed #333;
+    text-align: center;
+    line-height: 180px;
+    font-weight: bold;
+    background: rgba(255,255,255,0.5);
+}
+
+#goodBox { left: 15%; bottom: 60px; }
+#badBox { right: 15%; bottom: 60px; }
+
+/* 結果 */
+#result {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    display: none;
+    z-index: 20;
+}
+</style>
+</head>
+
+<body>
+
+<div class="cloud cloud1"></div>
+<div class="cloud cloud2"></div>
+
+<div id="title">SDGs性別平權-情境題</div>
+<div id="score">分數：0 / 6</div>
+
+<div id="goodBox" class="box">性別平等</div>
+<div id="badBox" class="box">性別不平等</div>
+
+<div id="result"></div>
+
+<script>
+
+/* ======================
+   題目
+====================== */
+const questions = [
+    ["女性可以當工程師", "good"],
+    ["男生不能哭", "bad"],
+    ["薪資應公平", "good"],
+    ["家務只給女性", "bad"],
+    ["女生不能開飛機", "bad"],
+    ["人人平等機會", "good"]
+];
+
+let score = 0;
+let answered = 0;
+
+/* ======================
+   🌸 單顆花生成
+====================== */
+function spawnFlower() {
+
+    const flower = document.createElement("div");
+    flower.className = "flower";
+
+    flower.innerHTML = "🌸";
+
+    flower.style.left = Math.random() * 80 + 10 + "%";
+    flower.style.top = (50 + Math.random() * 30) + "%";
+
+    const q = questions[Math.floor(Math.random() * questions.length)];
+
+    flower.onclick = () => createCard(q, flower);
+
+    document.body.appendChild(flower);
+}
+
+/* ======================
+   🃏 題卡
+====================== */
+function createCard(q, flower) {
+
+    if (flower.used) return;
+    flower.used = true;
+    flower.style.opacity = 0.3;
+
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerText = q[0];
+
+    card.style.left = flower.style.left;
+    card.style.top = flower.style.top;
+
+    card.draggable = true;
+
+    card.ondragstart = (e) => {
+        e.dataTransfer.setData("text", q[1]);
+    };
+
+    document.body.appendChild(card);
+}
+
+/* ======================
+   拖曳
+====================== */
+document.querySelectorAll(".box").forEach(box => {
+
+    box.ondragover = e => e.preventDefault();
+
+    box.ondrop = function(e) {
+        check(e.dataTransfer.getData("text"),
+            this.id === "goodBox" ? "good" : "bad");
+    };
+});
+
+/* ======================
+   判定 + 補花朵
+====================== */
+function check(ans, target) {
+
+    answered++;
+
+    if (ans === target) score++;
+
+    document.getElementById("score").innerText =
+        `分數：${score} / 6`;
+
+    // 🔥 每次作答後補一朵新花
+    setTimeout(() => {
+        spawnFlower();
+    }, 400);
+
+    if (answered === 6) endGame();
+}
+
+/* ======================
+   結局 + 接第三關
+====================== */
+function endGame() {
+
+    let level = "";
+
+    if (score <= 2) level = "再加油";
+    else if (score <= 4) level = "進步中";
+    else level = "平權達人";
+
+    const result = document.getElementById("result");
+    result.style.display = "block";
+
+    result.innerHTML =
+        `<h2>${level}</h2>` +
+        (level === "平權達人"
+            ? `<button onclick="goNext()">進入證書</button>`
+            : `<button onclick="location.reload()">再次挑戰</button>`
+        );
+}
+
+/* 🚀 第三關 */
+function goNext() {
+    window.location.href = "certificate.html";
+}
+
+/* 初始化（3朵開始） */
+for (let i = 0; i < 3; i++) {
+    spawnFlower();
+}
+
+</script>
+
+</body>
+</html>

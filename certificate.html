@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>SDGs 性別平權小達人證書</title>
+
+<style>
+body {
+    font-family: "Arial";
+    margin: 0;
+    background: linear-gradient(#fff7e6, #ffe0b2);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 🎓 證書外框 */
+.certificate {
+    width: 700px;
+    height: 450px;
+    background: white;
+    border: 10px solid #f4a261;
+    border-radius: 20px;
+    text-align: center;
+    padding: 40px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+/* 標題 */
+h1 {
+    font-size: 32px;
+    color: #2a9d8f;
+    margin-bottom: 20px;
+}
+
+/* 稱號 */
+.title {
+    font-size: 26px;
+    font-weight: bold;
+    color: #e76f51;
+    margin: 20px 0;
+}
+
+/* 輸入區 */
+input {
+    font-size: 18px;
+    padding: 8px;
+    width: 60%;
+    text-align: center;
+    margin-top: 10px;
+}
+
+/* 按鈕 */
+button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 18px;
+    cursor: pointer;
+    border: none;
+    background: #2a9d8f;
+    color: white;
+    border-radius: 8px;
+}
+
+/* 👇 列印時優化 */
+@media print {
+    button {
+        display: none;
+    }
+    input {
+        border: none;
+        font-size: 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="certificate">
+
+    <h1>🎓 SDGs 性別平權證書</h1>
+
+    <div class="title">小達人稱號</div>
+
+    <p>恭喜你完成所有關卡！</p>
+
+    <p>請輸入你的姓名：</p>
+
+    <input type="text" id="nameInput" placeholder="輸入姓名">
+
+    <br>
+
+    <button onclick="printCert()">下載 / 列印證書</button>
+
+</div>
+
+<script>
+function printCert() {
+    const name = document.getElementById("nameInput").value;
+
+    if (!name) {
+        alert("請輸入姓名！");
+        return;
+    }
+
+    /* 把姓名寫進畫面（列印會顯示） */
+    let nameTag = document.getElementById("nameText");
+
+    if (!nameTag) {
+        nameTag = document.createElement("h2");
+        nameTag.id = "nameText";
+        nameTag.style.marginTop = "20px";
+        document.querySelector(".certificate").appendChild(nameTag);
+    }
+
+    nameTag.innerText = "獲獎者：" + name;
+
+    /* 列印 */
+    window.print();
+}
+</script>
+
+</body>
+</html>

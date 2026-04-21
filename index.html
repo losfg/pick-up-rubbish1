@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>SDGs性別平權</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+/* 🌄 背景 */
+body {
+    background: linear-gradient(to bottom,
+        #87ceeb 0%,
+        #bde0fe 40%,
+        #a9d6e5 60%,
+        #fefae0 100%
+    );
+}
+
+/* 🏔️ 山 */
+body::before {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 60%;
+    top: 0;
+    background: linear-gradient(135deg,
+        #6c757d 20%,
+        #adb5bd 40%,
+        transparent 70%
+    );
+    clip-path: polygon(0 60%, 20% 30%, 40% 55%, 60% 25%, 80% 50%, 100% 35%, 100% 100%, 0 100%);
+    opacity: 0.5;
+}
+
+/* =======================
+   🌊 主河流（上游）
+======================= */
+#riverMain {
+    position: absolute;
+    width: 120px;
+    height: 60%;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 0;
+    background: linear-gradient(to bottom,
+        #74c0fc,
+        #4dabf7,
+        #1c7ed6
+    );
+    border-radius: 60px;
+    z-index: 1;
+}
+
+/* =======================
+   🌊 左分支
+======================= */
+#riverLeft {
+    position: absolute;
+    width: 100px;
+    height: 50%;
+    left: 30%;
+    top: 45%;
+    background: linear-gradient(to bottom,
+        #74c0fc,
+        #339af0,
+        #1c7ed6
+    );
+    border-radius: 60px;
+    transform: rotate(-10deg);
+    z-index: 1;
+}
+
+/* =======================
+   🌊 右分支
+======================= */
+#riverRight {
+    position: absolute;
+    width: 100px;
+    height: 50%;
+    left: 65%;
+    top: 45%;
+    background: linear-gradient(to bottom,
+        #74c0fc,
+        #339af0,
+        #1c7ed6
+    );
+    border-radius: 60px;
+    transform: rotate(10deg);
+    z-index: 1;
+}
+
+/* 水流效果 */
+#riverMain::after,
+#riverLeft::after,
+#riverRight::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+        45deg,
+        rgba(255,255,255,0.2),
+        rgba(255,255,255,0.2) 10px,
+        transparent 10px,
+        transparent 20px
+    );
+    opacity: 0.3;
+}
+
+/* =======================
+   🏡 村莊
+======================= */
+#village {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    z-index: 2;
+}
+
+.house {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    background: #8d6e63;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: center;
+    line-height: 80px;
+    font-size: 22px;
+}
+
+.house::after {
+    content: "";
+    position: absolute;
+    top: -30px;
+    left: -10px;
+    width: 100px;
+    height: 40px;
+    background: #d7ccc8;
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+}
+
+/* =======================
+   UI
+======================= */
+#title {
+    position: fixed;
+    top: 10px;
+    left: 20px;
+    font-size: 28px;
+    font-weight: bold;
+    z-index: 10;
+}
+
+#score {
+    position: fixed;
+    top: 10px;
+    right: 20px;
+    font-size: 20px;
+    z-index: 10;
+}
+
+/* =======================
+   題目
+======================= */
+#questionBox {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    display: none;
+    width: 300px;
+    z-index: 20;
+}
+
+button {
+    margin-top: 10px;
+    display: block;
+    width: 100%;
+}
+
+/* =======================
+   開場
+======================= */
+#startScreen {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 50;
+}
+
+#startBox {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    max-width: 500px;
+}
+
+#startBtn {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🌊 三條河（分岔） -->
+<div id="riverMain"></div>
+<div id="riverLeft"></div>
+<div id="riverRight"></div>
+
+<!-- 開場 -->
+<div id="startScreen">
+    <div id="startBox">
+        <h2>遊戲說明</h2>
+        ☆點擊茅草屋回答性別平權問題<br><br>
+        ☆答完10題後判斷過關<br><br>
+        ☆8題以上進下一關<br><br>
+
+        <button id="startBtn" onclick="startGame()">開始遊戲</button>
+    </div>
+</div>
+
+<div id="title">SDGs性別平權</div>
+<div id="score">答對：0 / 10</div>
+
+<div id="village"></div>
+
+<div id="questionBox">
+    <div id="questionText"></div>
+    <button onclick="answer(0)" id="btn0"></button>
+    <button onclick="answer(1)" id="btn1"></button>
+</div>
+
+<script>
+const questions = [
+    ["男女應享有平等機會？", ["是", "否"], 0],
+    ["男性才能當主管？", ["是", "否"], 1],
+    ["女性可以當科學家？", ["可以", "不可以"], 0],
+    ["家務只屬女性？", ["是", "否"], 1],
+    ["薪資應與性別無關？", ["對", "錯"], 0],
+    ["男生不能哭？", ["對", "錯"], 1],
+    ["女生不能學工程？", ["對", "錯"], 1],
+    ["人人都有受教權？", ["對", "錯"], 0],
+    ["職場應公平？", ["是", "否"], 0],
+    ["刻板印象正確？", ["是", "否"], 1]
+];
+
+let current = 0;
+let correct = 0;
+let answered = 0;
+
+const village = document.getElementById("village");
+const score = document.getElementById("score");
+const startScreen = document.getElementById("startScreen");
+
+function startGame() {
+    startScreen.style.display = "none";
+    createHouses();
+}
+
+/* 🏡 沿著分岔河分布 */
+function createHouses() {
+    for (let i = 0; i < 10; i++) {
+        const house = document.createElement("div");
+        house.className = "house";
+        house.innerText = "🏡";
+
+        let x;
+        if (i < 4) x = 48;        // 主河
+        else if (i < 7) x = 28;   // 左支流
+        else x = 70;              // 右支流
+
+        house.style.left = x + "%";
+        house.style.top = (10 + i * 8) + "%";
+
+        house.onclick = () => showQuestion(i, house);
+
+        village.appendChild(house);
+    }
+}
+
+function showQuestion(i, house) {
+    if (house.used) return;
+
+    current = i;
+    house.used = true;
+    house.style.opacity = 0.5;
+
+    document.getElementById("questionBox").style.display = "block";
+    document.getElementById("questionText").innerText = questions[i][0];
+    document.getElementById("btn0").innerText = questions[i][1][0];
+    document.getElementById("btn1").innerText = questions[i][1][1];
+}
+
+function answer(choice) {
+    if (choice === questions[current][2]) correct++;
+
+    answered++;
+    score.innerText = `答對：${correct} / 10`;
+
+    document.getElementById("questionBox").style.display = "none";
+
+    if (answered === 10) {
+        if (correct < 8) {
+            alert("未達8題，請重新挑戰！");
+            location.reload();
+        } else {
+            if (confirm("過關！前往下一關？")) {
+                location.href = "level2.html";
+            }
+        }
+    }
+}
+</script>
+
+</body>
+</html>
